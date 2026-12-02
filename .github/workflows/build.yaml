@@ -155,7 +155,10 @@ jobs:
         run: |
           mkdir pd
           cd pd
-          curl -L https://msp.ucsd.edu/Software/pd-0.55-2.msw.zip -o pd.zip
+          # msp.ucsd.edu chains to emSign Root CA - G1, absent from the Windows runner's
+          # certificate store: verify against Git for Windows' Mozilla CA bundle instead.
+          curl --fail -L --cacert "C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt" https://msp.ucsd.edu/Software/pd-0.55-2.msw.zip -o pd.zip
+          if ((Get-FileHash pd.zip -Algorithm SHA256).Hash -ne "F66025C3F0E0A778638C0B9B1A091E60F0C5EBACED70001D76F202943C1CE062") { throw "pd.zip checksum mismatch" }
           unzip pd.zip
           mv pd*/src .
           mv pd*/bin .
