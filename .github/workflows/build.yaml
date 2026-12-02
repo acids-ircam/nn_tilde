@@ -1,5 +1,5 @@
 name: Build nn_tilde
-# runs when a GitHub release is published; the packages are attached to it
+# runs when a GitHub release or pre-release is published; the packages are attached to it
 on:
   release:
     types: [published]
