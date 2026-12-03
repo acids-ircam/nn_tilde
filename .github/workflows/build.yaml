@@ -1,8 +1,16 @@
 name: Build nn_tilde
-# runs when a GitHub release or pre-release is published; the packages are attached to it
+# runs when a GitHub release or pre-release is published; the packages are attached to it.
+# Can also be started by hand (Actions tab > "Run workflow", or `gh workflow run build.yaml --ref <branch>`)
+# to test the build on any branch; give release_tag to (re)attach the packages to an existing release.
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing release tag to attach the packages to (leave empty to only build)"
+        required: false
+        default: ""
 
 jobs:
   osx-arm64-build:
@@ -221,6 +229,7 @@ jobs:
   UploadReleaseAssets:
     runs-on: ubuntu-latest
     needs: [osx-arm64-build, linux, windows-x64-build]
+    if: github.event_name == 'release' || inputs.release_tag != ''
     permissions:
       contents: write
     steps:
@@ -240,7 +249,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
+          gh release upload "${{ github.event.release.tag_name || inputs.release_tag }}" \
             nn_max_msp_macOS_arm64.tar.gz \
             nn_puredata_macOS_arm64.tar.gz \
             nn_linux_puredata_x86_64.tar.gz \
