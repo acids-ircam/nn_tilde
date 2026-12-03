@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
       - run: | 
           git submodule update --init --recursive
           git fetch --tags
@@ -102,6 +104,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
       - run: | 
           git submodule update --init --recursive
           git fetch --tags
@@ -155,6 +159,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
       - run: | 
           git submodule update --init --recursive
           git fetch --tags
