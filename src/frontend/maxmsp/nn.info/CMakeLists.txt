@@ -20,7 +20,7 @@ endif()
 #############################################################
 
 execute_process(
-		COMMAND git describe --tags
+		COMMAND git describe --tags --always
 		WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
 		OUTPUT_VARIABLE VERSION
 		OUTPUT_STRIP_TRAILING_WHITESPACE

@@ -79,11 +79,15 @@ class PdBufferManager {
         if (m_backend->is_buffer_element_of_attribute(attribute_name, index)) {
             auto buffer_name = m_backend->get_buffer_name(attribute_name, index);
             buffers[buffer_name] = static_buffer_from_name<backend_type>(target_pd_buffer);
-        } else {
-            std::ostringstream error; 
-            // error << std::to_string(index) << "th element of attribute " << attribute_name << "does not seem to be a buffer"; 
-            throw error.str(); 
+        } else if (m_backend->is_tensor_element_of_attribute(attribute_name, index)) {
+            auto buffer_name = m_backend->get_buffer_name(attribute_name, index);
+            try {
+                buffers[buffer_name] = static_buffer_from_name<backend_type>(target_pd_buffer);
+            } catch (std::string &e) {
+                throw "could not populate element " + std::to_string(index) + " of " + attribute_name + ": " + e;
+            }
         }
+        // otherwise: plain symbol argument (e.g. string), nothing to do
     }
 
     auto get_buffer_attributes() { return m_buffer_attributes; }

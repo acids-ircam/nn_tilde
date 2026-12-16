@@ -567,11 +567,10 @@ bool Backend::is_buffer_element_of_attribute(std::string attribute_name, int att
 bool Backend::is_tensor_element_of_attribute(std::string attribute_name, int attribute_elt_idx) {
   std::lock_guard<std::mutex> lock(m_model_mutex);
   auto attribute_params = m_model.attr(attribute_name + "_params").toTensor(); 
-  if (id_to_string_hash.at(attribute_params.item().toInt()) == "tensor") {
-    return true;
-  } else {
+  if (attribute_elt_idx < 0 || attribute_elt_idx >= attribute_params.numel()) {
     return false;
   }
+  return attribute_params[attribute_elt_idx].item().toInt() == 4;
 }
 
 std::vector<std::string> Backend::get_buffer_attributes() {
